@@ -1,0 +1,43 @@
+:root { --wood: #2a1a0e; --wood2: #3d2716; --parch: #f3e4bd; --ink: #35210f; --muted: #6f573a; --gold: #d9a441; --wax: #8e1f1f; --line: #b9965a; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 16px/1.5 Georgia, "Times New Roman", serif; color: var(--ink);
+  background: repeating-linear-gradient(90deg, var(--wood) 0 90px, var(--wood2) 90px 92px, var(--wood) 92px 190px); }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 18px 24px; color: var(--parch); }
+.brand { display: flex; gap: 14px; align-items: center; }
+.brand h1 { margin: 0; font-size: 28px; letter-spacing: 1px; }
+.brand p { margin: 0; color: #d9c293; font-size: 14px; }
+.crest { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--wax); color: var(--parch); font-size: 30px; border: 3px solid var(--gold); animation: glow 3s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 22px var(--gold); } }
+.wallet { display: flex; gap: 10px; align-items: center; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 24px; }
+nav button { background: var(--wood2); color: var(--parch); border-color: var(--line); border-radius: 10px 10px 0 0; border-bottom: 0; }
+nav button[aria-current="page"] { background: var(--parch); color: var(--ink); font-weight: bold; }
+main { margin: 0 24px 30px; padding: 22px; background: var(--parch); border-radius: 0 14px 14px 14px; border: 3px solid var(--line); min-height: 60vh; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; margin-top: 18px; align-items: start; }
+section > .cards:first-child { margin-top: 0; }
+.card { background: #fbf2d8; border: 2px solid var(--line); border-radius: 12px; padding: 18px; box-shadow: 0 4px 0 #00000018; animation: unroll .35s ease; min-width: 0; overflow-wrap: anywhere; }
+@keyframes unroll { from { opacity: 0; transform: translateY(10px); } }
+.card h3 { margin: 0 0 10px; }
+.big { font-size: 34px; margin: 6px 0 12px; }
+.muted { color: var(--muted); font-size: 14px; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; padding: 9px 14px; border: 2px solid var(--line); border-radius: 9px; background: #fff8e4; color: var(--ink); margin: 3px 0; }
+button:hover:not(:disabled) { transform: translateY(-1px); }
+button:disabled { opacity: .5; cursor: wait; }
+button.gold { background: var(--gold); border-color: #a87a23; font-weight: bold; }
+button.wax { background: var(--wax); border-color: #611313; color: var(--parch); }
+:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+label { display: block; font-size: 14px; margin-bottom: 8px; }
+input, select, textarea { display: block; width: 100%; margin-top: 3px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fffdf4; color: var(--ink); }
+.tag { display: inline-block; padding: 1px 10px; border-radius: 20px; background: #ead7a8; font-size: 13px; }
+.tag.hot { background: var(--wax); color: var(--parch); }
+ol, ul { padding-left: 20px; }
+.evidence { background: #fffdf4; border-left: 4px solid var(--gold); padding: 8px 10px; margin: 6px 0; font-size: 14px; }
+.scroll img { width: 100%; max-width: 280px; display: block; margin: auto; border-radius: 14px; }
+#toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 92vw; padding: 11px 18px; border-radius: 10px; background: #160d06; color: var(--parch); border: 2px solid var(--gold); z-index: 3; }
+#toast:empty { display: none; }
+#seal { position: fixed; top: 40%; left: 50%; width: 170px; height: 170px; margin-left: -85px; border-radius: 50%; display: none; place-items: center; background: var(--wax); color: var(--parch); font-size: 28px; border: 6px double var(--gold); pointer-events: none; z-index: 4; }
+#seal.show { display: grid; animation: stamp 1.6s ease forwards; }
+@keyframes stamp { 0% { transform: scale(3) rotate(-20deg); opacity: 0; } 25% { transform: scale(1) rotate(-8deg); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 600px) { header, nav { padding-left: 12px; padding-right: 12px; } main { margin: 0 8px 20px; padding: 14px; } .cards { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { *, #seal.show { animation: none !important; transition: none !important; } }

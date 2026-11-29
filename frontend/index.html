@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guild Hall · quests, sealed scrolls and a fair council</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="crest" aria-hidden="true">G</span><div><h1>Guild Hall</h1><p>Quests paid in GuildCoin, judged by a staked council</p></div></div>
+    <div class="wallet"><span id="who">Not connected</span><button id="connect" class="gold">Connect wallet</button></div>
+  </header>
+  <nav aria-label="Sections">
+    <button data-tab="hall">The Hall</button>
+    <button data-tab="quests">Quest board</button>
+    <button data-tab="council">Council</button>
+    <button data-tab="scrolls">My scrolls</button>
+    <button data-tab="rules">Rules</button>
+  </nav>
+
+  <main>
+    <section id="hall">
+      <div class="cards">
+        <article class="card"><h3>Your purse</h3><p class="big" id="balance">- GLD</p><button data-act="faucet" class="gold">Draw 1,000 GLD</button><p class="muted">Practice coins, once an hour.</p></article>
+        <article class="card"><h3>Send coins</h3>
+          <form id="send"><label>To wallet<input name="to" required placeholder="0x…"></label><label>Amount (GLD)<input name="amount" required inputmode="decimal"></label><button>Send</button></form>
+        </article>
+        <article class="card"><h3>Guild contracts</h3>
+          <form id="use"><label>GuildCoin address<input name="coin" placeholder="0x…"></label><label>GuildEscrow address<input name="escrow" placeholder="0x…"></label><button>Use these</button></form>
+          <label>Timings for a new deployment<select id="timings"><option value="demo">Demo: minutes</option><option value="real">Real: days</option></select></label>
+          <button data-act="deploy">Deploy a new Guild</button>
+          <p class="muted" id="deployed"></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="quests" hidden>
+      <article class="card"><h3>Post a quest</h3>
+        <form id="post">
+          <label>Quest title<input name="title" required maxlength="60" placeholder="Design a banner"></label>
+          <label>Freelancer wallet<input name="freelancer" required placeholder="0x…"></label>
+          <label>Milestone rewards in GLD, separated by commas<input name="amounts" required placeholder="100, 200, 100"></label>
+          <button class="gold">Lock reward and post</button>
+        </form>
+      </article>
+      <div id="questList" class="cards"></div>
+    </section>
+
+    <section id="council" hidden>
+      <article class="card"><h3>Your council seat</h3><p id="seat">Connect a wallet.</p>
+        <button data-act="join" class="gold">Stake 100 GLD and sit</button> <button data-act="leave">Leave and take stake</button>
+        <p class="muted">Jurors are drawn at random from stakers. Parties never judge their own case.</p>
+      </article>
+      <div id="caseList" class="cards"></div>
+    </section>
+
+    <section id="scrolls" hidden><div id="scrollList" class="cards"></div></section>
+
+    <section id="rules" hidden>
+      <article class="card"><h3>A quest, step by step</h3><ol>
+        <li>The patron posts a quest and locks the GuildCoin reward.</li>
+        <li>The maker accepts. Both receive a sealed scroll, an NFT receipt.</li>
+        <li>The maker submits work. The review clock starts.</li>
+        <li>The patron approves, or the payment can be claimed when the clock runs out.</li>
+      </ol></article>
+      <article class="card"><h3>Disputes and the council</h3><ol>
+        <li>Either side raises a dispute and pays a 30 GLD fee. Three jurors are drawn.</li>
+        <li><strong>Evidence time:</strong> both sides add notes or links. Nobody can vote yet.</li>
+        <li><strong>Sealed vote:</strong> jurors vote in secret, so nobody can copy another.</li>
+        <li><strong>Reveal:</strong> jurors open their votes before the time limit.</li>
+        <li>Two matching votes decide. The majority shares the fee and penalties.</li>
+        <li>A minority vote loses 10 GLD of stake. Not revealing loses 20 GLD.</li>
+        <li>No two matching votes: nothing moves and the fee goes back.</li>
+      </ol></article>
+      <article class="card"><h3>What this cannot do</h3><ul>
+        <li>The contract cannot know who truly deserved to win. An honest juror in the minority is still penalised.</li>
+        <li>The random draw uses block data, which validators can influence.</li>
+        <li>One person with several wallets can take several seats.</li>
+        <li>Evidence is public forever. Never post private information.</li>
+        <li>Test network only. The contracts are not audited.</li>
+      </ul></article>
+    </section>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="seal" aria-hidden="true">SEALED</div>
+
+  <script src="ethers.umd.min.js"></script>
+  <script src="contracts.js"></script>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
