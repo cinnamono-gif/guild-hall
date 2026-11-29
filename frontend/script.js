@@ -3,7 +3,7 @@ const { ethers, GUILD_ARTIFACTS: ART, GUILD_ADDRESSES: PRESET } = window;
 const $ = (s) => document.querySelector(s);
 const MAINNETS = [1n, 10n, 56n, 137n, 8453n, 42161n];
 const STATUS = ["Waiting to be accepted", "In progress", "In dispute", "Completed", "Cancelled"];
-const TIMINGS = { demo: [600, 60, 90, 90], real: [604800, 172800, 86400, 86400] };
+const TIMINGS = { demo: [600, 90, 180, 180], real: [604800, 172800, 86400, 86400] };
 let signer, me = "", coin, escrow, council, receipts, busy = false;
 
 // Everything read from the chain is untrusted text.
@@ -29,17 +29,63 @@ function showTab(name) {
   document.querySelectorAll("nav button").forEach((b) => (b.dataset.tab === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
 }
 
+/* Security: nothing is remembered between visits. Every connection asks MetaMask for permission again
+   and then for a signature, so reopening the tab or browser never reconnects silently. */
+async function forgetPermission() {
+  try {
+    await window.ethereum.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] });
+  } catch { /* wallets without this method still have to sign below */ }
+}
+
+function lock(message) {
+  signer = coin = escrow = council = receipts = undefined;
+  me = "";
+  $("#who").textContent = "Not connected";
+  $("#connect").textContent = "Connect wallet";
+  $("#signout").hidden = true;
+  $("#balance").textContent = "- GLD";
+  $("#seat").textContent = "Connect a wallet.";
+  $("#deployed").textContent = "";
+  ["#questList", "#caseList", "#scrollList"].forEach((s) => { $(s).innerHTML = ""; $(s).lastHtml = undefined; });
+  if (message) toast(message);
+}
+
+let connecting = false;
 async function connect() {
   if (!window.ethereum) return toast("Install MetaMask, then reload this page.");
-  const provider = new ethers.BrowserProvider(window.ethereum);
-  await provider.send("eth_requestAccounts", []);
-  const { chainId } = await provider.getNetwork();
-  if (MAINNETS.includes(chainId)) return toast("That is a real-money network. Switch MetaMask to Sepolia.");
-  signer = await provider.getSigner();
-  me = await signer.getAddress();
-  $("#who").textContent = `${short(me)} · ${chainId === 11155111n ? "Sepolia" : "chain " + chainId}`;
-  $("#connect").textContent = "Reconnect";
-  await bind();
+  if (connecting) return;
+  connecting = true;
+  try {
+    lock();
+    await forgetPermission();
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    toast("Step 1 of 2: approve the connection in MetaMask…", true);
+    try {
+      await provider.send("wallet_requestPermissions", [{ eth_accounts: {} }]);
+    } catch (e) {
+      if (e.code === 4001 || e.info?.error?.code === 4001 || e.error?.code === 4001) throw e; // you said no
+      await provider.send("eth_requestAccounts", []);
+    }
+    const { chainId } = await provider.getNetwork();
+    if (MAINNETS.includes(chainId)) return toast("That is a real-money network. Switch MetaMask to Sepolia.");
+    const candidate = await provider.getSigner();
+    const address = await candidate.getAddress();
+    toast("Step 2 of 2: sign the message to confirm it is you…", true);
+    const message = `Guild Hall sign-in\nWallet: ${address}\nSite: ${location.host}\nTime: ${new Date().toISOString()}\n\nSigning is free and moves no coins.`;
+    const signature = await candidate.signMessage(message);
+    if (!same(ethers.verifyMessage(message, signature), address)) throw new Error("The signature does not match this wallet.");
+    signer = candidate;
+    me = address;
+    $("#who").textContent = `${short(me)} · ${chainId === 11155111n ? "Sepolia" : "chain " + chainId}`;
+    $("#connect").textContent = "Switch wallet";
+    $("#signout").hidden = false;
+    toast("Confirmed. You are signed in.");
+    await bind();
+  } catch (e) {
+    lock(`Not connected: ${reason(e)}`);
+  } finally {
+    connecting = false;
+  }
 }
 
 async function bind() {
@@ -285,7 +331,12 @@ $("#post").addEventListener("submit", (e) => {
   run("Post quest", async () => { await allow(escrow.target, total); return escrow.createQuest(f.freelancer.value.trim(), f.title.value.trim(), amounts); }, () => f.reset());
 });
 
-window.ethereum?.on?.("accountsChanged", () => connect().catch((e) => toast(reason(e))));
+$("#signout").addEventListener("click", async () => { await forgetPermission(); lock("Signed out."); });
+window.ethereum?.on?.("accountsChanged", (accounts) => {
+  if (me && !(accounts?.[0] && same(accounts[0], me))) lock("Wallet changed. Click Connect wallet to confirm the new one.");
+});
+// A reopened tab or browser starts signed out, and any earlier site permission is withdrawn.
+if (window.ethereum) forgetPermission();
 window.ethereum?.on?.("chainChanged", () => location.reload());
 setInterval(() => { if (!busy && !document.hidden) refresh().catch(() => {}); }, 10000);
 showTab("hall");

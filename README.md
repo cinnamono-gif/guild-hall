@@ -11,7 +11,7 @@ A medieval craft guild. A **patron** (client) posts a **quest**, a **maker** (fr
 - **Quest escrow** with up to ten milestones, review deadline and auto-release.
 - **Scroll receipts (ERC-721)** minted to both sides on acceptance; art and details are stored on-chain.
 - **Council disputes:** three jurors drawn from stakers, an evidence period, sealed (commit-reveal) voting, time limits, rewards and penalties.
-- Wallet connect, themed responsive interface, plain-words rules page.
+- Wallet connect that asks for permission and a signature every time (nothing is remembered after the tab closes), themed responsive interface, plain-words rules page.
 
 ## Contracts (`contracts/`)
 | Contract | State-changing functions |
@@ -54,7 +54,7 @@ npm start         # http://127.0.0.1:5500
 3. On **The Hall**, pick *Demo: minutes* or *Real: days*, then **Deploy a new Guild** and confirm both transactions.
 4. Copy the two addresses into `frontend/config.js` and into the table below.
 
-Demo timings: review 10 minutes, evidence 60 s, sealed voting 90 s, reveal 90 s.
+Demo timings: review 10 minutes, evidence 90 s, sealed voting 3 minutes, reveal 3 minutes.
 
 | Contract | Sepolia address |
 | --- | --- |
