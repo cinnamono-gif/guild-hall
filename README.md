@@ -63,5 +63,13 @@ Timings: review 10 minutes, evidence 90 seconds, sealed voting 3 minutes, reveal
 
 GitHub repository: https://github.com/cinnamono-gif/guild-hall
 
+## Screenshots
+A full quest and dispute run on Sepolia is in [`screenshots/`](screenshots/).
+
+| | |
+| --- | --- |
+| Wallet confirmation by signature ![Signature request](screenshots/03-signature-request.png) | NFT scroll receipt ![NFT scroll](screenshots/16-nft-scroll.png) |
+| Evidence from both sides ![Evidence](screenshots/22-evidence-both-sides.png) | Ruling and juror reputation ![Ruling](screenshots/28-ruling-and-reputation.png) |
+
 ## Limitations
 Not audited; test network only. The contract cannot know who truly deserved to win, so an honest minority juror is still penalised. The jury draw uses block randomness, which validators can influence (a production system would use a verifiable random oracle). One person can use several wallets to take several seats. Evidence and work links are public and permanent. A vote can only be revealed from the browser that sealed it.
