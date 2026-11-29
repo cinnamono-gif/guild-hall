@@ -49,13 +49,10 @@ npm run build     # compile and write frontend/contracts.js
 npm start         # http://127.0.0.1:5500
 ```
 
-## Deploy on Sepolia
-1. In MetaMask choose Sepolia and the account that will deploy (it needs test ETH).
-2. `npm start`, open the page, **Connect wallet**.
-3. On **The Hall**, pick *Demo: minutes* or *Real: days*, then **Deploy a new Guild** and confirm both transactions.
-4. Copy the two addresses into `frontend/config.js` and into the table below.
+## Deployment
+Deployed on the Sepolia test network through MetaMask. `GuildCoin` is deployed first, then `GuildEscrow`, which creates the council and the receipt NFT.
 
-Demo timings: review 10 minutes, evidence 90 s, sealed voting 3 minutes, reveal 3 minutes.
+Timings: review 10 minutes, evidence 90 seconds, sealed voting 3 minutes, reveal 3 minutes.
 
 | Contract | Sepolia address |
 | --- | --- |
@@ -65,14 +62,6 @@ Demo timings: review 10 minutes, evidence 90 s, sealed voting 3 minutes, reveal 
 | QuestReceipt (NFT) | [`0x188c273B73922D5096dfF25b2a59351D8fD5059e`](https://sepolia.etherscan.io/address/0x188c273B73922D5096dfF25b2a59351D8fD5059e) |
 
 GitHub repository: https://github.com/cinnamono-gif/guild-hall
-
-## Demo script (2–3 minutes)
-Prepare beforehand: deploy, draw coins for all five wallets, seat three jurors.
-1. Patron posts a quest (100, 200 GLD).
-2. Maker accepts: the seal stamps; open **My scrolls**.
-3. Maker submits a link; patron approves milestone 1.
-4. Maker submits again; patron takes it to the council; maker adds evidence.
-5. Jurors seal votes, then reveal; close the case and show rewards and penalties.
 
 ## Limitations
 Not audited; test network only. The contract cannot know who truly deserved to win, so an honest minority juror is still penalised. The jury draw uses block randomness, which validators can influence (a production system would use a verifiable random oracle). One person can use several wallets to take several seats. Evidence and work links are public and permanent. A vote can only be revealed from the browser that sealed it.

@@ -1,1 +1,1 @@
-Add screenshots of the deployed app here (or a demo video link).
+Screenshots of the deployed app.
