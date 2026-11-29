@@ -76,5 +76,3 @@ Prepare beforehand: deploy, draw coins for all five wallets, seat three jurors.
 
 ## Limitations
 Not audited; test network only. The contract cannot know who truly deserved to win, so an honest minority juror is still penalised. The jury draw uses block randomness, which validators can influence (a production system would use a verifiable random oracle). One person can use several wallets to take several seats. Evidence and work links are public and permanent. A vote can only be revealed from the browser that sealed it.
-
-Built with AI assistance (Claude Code); the group reviewed it and is responsible for it.
