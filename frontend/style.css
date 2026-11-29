@@ -41,3 +41,7 @@ ol, ul { padding-left: 20px; }
 @keyframes stamp { 0% { transform: scale(3) rotate(-20deg); opacity: 0; } 25% { transform: scale(1) rotate(-8deg); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (max-width: 600px) { header, nav { padding-left: 12px; padding-right: 12px; } main { margin: 0 8px 20px; padding: 14px; } .cards { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { *, #seal.show { animation: none !important; transition: none !important; } }
+.wide { margin-top: 18px; }
+.table { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }

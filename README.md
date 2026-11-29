@@ -11,6 +11,7 @@ A medieval craft guild. A **patron** (client) posts a **quest**, a **maker** (fr
 - **Quest escrow** with up to ten milestones, review deadline and auto-release.
 - **Scroll receipts (ERC-721)** minted to both sides on acceptance; art and details are stored on-chain.
 - **Council disputes:** three jurors drawn from stakers, an evidence period, sealed (commit-reveal) voting, time limits, rewards and penalties.
+- **Juror reputation board:** each juror's rank, cases, majority and minority votes, missed votes and net GLD, rebuilt from public events so nobody can edit it.
 - Wallet connect that asks for permission and a signature every time (nothing is remembered after the tab closes), themed responsive interface, plain-words rules page.
 
 ## Contracts (`contracts/`)

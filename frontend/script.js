@@ -46,7 +46,7 @@ function lock(message) {
   $("#balance").textContent = "- GLD";
   $("#seat").textContent = "Connect a wallet.";
   $("#deployed").textContent = "";
-  ["#questList", "#caseList", "#scrollList"].forEach((s) => { $(s).innerHTML = ""; $(s).lastHtml = undefined; });
+  ["#questList", "#caseList", "#scrollList", "#board"].forEach((s) => { $(s).innerHTML = ""; $(s).lastHtml = undefined; });
   if (message) toast(message);
 }
 
@@ -168,7 +168,7 @@ async function deploy() {
 async function refresh() {
   if (!coin) return;
   $("#balance").textContent = `${gld(await coin.balanceOf(me))} GLD`;
-  await Promise.all([drawQuests(), drawCouncil(), drawScrolls()]);
+  await Promise.all([drawQuests(), drawCouncil(), drawScrolls(), drawReputation().catch(() => paint("#board", "<p>The juror record could not be loaded from this network connection.</p>"))]);
 }
 
 const button = (act, label, id, cls = "") => `<button class="${cls}" data-act="${act}" data-id="${id}">${label}</button>`;
@@ -261,6 +261,30 @@ async function drawScrolls() {
     cards.push(`<article class="card scroll"><img src="${esc(meta.image)}" alt="${esc(meta.name)}"><p>${esc(meta.name)} · NFT #${id}</p></article>`);
   }
   paint("#scrollList", cards.join("") || `<article class="card">No scrolls yet. One is minted for each side when a quest is accepted.</article>`);
+}
+
+/* Juror reputation, rebuilt from the council's public events. Nobody can edit it, including us.
+   It records how a juror behaved against the majority, which is not proof of honesty. */
+async function drawReputation() {
+  const latest = await signer.provider.getBlockNumber();
+  const from = same(escrow.target, PRESET.escrow || ethers.ZeroAddress) && PRESET.startBlock ? PRESET.startBlock : Math.max(0, latest - 40000);
+  const [opened, rewarded, penalised] = await Promise.all(["CaseOpened", "JurorRewarded", "JurorPenalised"].map((name) => council.queryFilter(name, from)));
+  const record = new Map();
+  const of = (address) => {
+    if (!record.has(address)) record.set(address, { drawn: 0, majority: 0, minority: 0, missed: 0, net: 0n });
+    return record.get(address);
+  };
+  const noShow = await council.NO_SHOW_PENALTY();
+  opened.forEach((e) => e.args.jurors.forEach((j) => of(j).drawn++));
+  rewarded.forEach((e) => { of(e.args.juror).majority++; of(e.args.juror).net += e.args.amount; });
+  penalised.forEach((e) => { const r = of(e.args.juror); e.args.amount >= noShow ? r.missed++ : r.minority++; r.net -= e.args.amount; });
+  const title = (r) => (r.missed ? "Absent-minded" : r.majority >= 3 && !r.minority ? "Elder" : r.majority > r.minority ? "Trusted" : "Apprentice");
+  const rows = [...record].sort(([, a], [, b]) => b.majority - b.minority - b.missed - (a.majority - a.minority - a.missed));
+  paint("#board", rows.length
+    ? `<table><thead><tr><th>Juror</th><th>Rank</th><th>Drawn</th><th>With majority</th><th>Against</th><th>Missed</th><th>GLD won or lost</th></tr></thead><tbody>${rows
+        .map(([a, r]) => `<tr><td>${short(a)}${same(a, me) ? " (you)" : ""}</td><td><span class="tag">${title(r)}</span></td><td>${r.drawn}</td><td>${r.majority}</td><td>${r.minority}</td><td>${r.missed}</td><td>${r.net > 0n ? "+" : ""}${gld(r.net)}</td></tr>`)
+        .join("")}</tbody></table>`
+    : "<p>No cases yet. The record fills in after the first ruling.</p>");
 }
 
 const value = (id) => ($("#" + id)?.value || "").trim();
