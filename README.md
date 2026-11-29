@@ -58,12 +58,12 @@ Demo timings: review 10 minutes, evidence 90 s, sealed voting 3 minutes, reveal 
 
 | Contract | Sepolia address |
 | --- | --- |
-| GuildCoin | _paste after deploying_ |
-| GuildEscrow | _paste after deploying_ |
-| GuildCouncil | _shown on The Hall page_ |
-| QuestReceipt | _shown on The Hall page_ |
+| GuildCoin | [`0x4ed0bAbF6f3a9C880f6Cb34C1C9A7D56568b0ceF`](https://sepolia.etherscan.io/address/0x4ed0bAbF6f3a9C880f6Cb34C1C9A7D56568b0ceF) |
+| GuildEscrow (main contract) | [`0x366bac137796D17C4874aeF0579333cc5A8a46c7`](https://sepolia.etherscan.io/address/0x366bac137796D17C4874aeF0579333cc5A8a46c7) |
+| GuildCouncil | [`0xd9826BF91778c83c5fb08fdD17f911a92b47E749`](https://sepolia.etherscan.io/address/0xd9826BF91778c83c5fb08fdD17f911a92b47E749) |
+| QuestReceipt (NFT) | [`0x188c273B73922D5096dfF25b2a59351D8fD5059e`](https://sepolia.etherscan.io/address/0x188c273B73922D5096dfF25b2a59351D8fD5059e) |
 
-GitHub repository: _paste link_
+GitHub repository: https://github.com/cinnamono-gif/guild-hall
 
 ## Demo script (2–3 minutes)
 Prepare beforehand: deploy, draw coins for all five wallets, seat three jurors.
